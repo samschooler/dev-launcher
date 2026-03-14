@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dev Launcher</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dev Launcher">
+  <meta name="theme-color" content="#1a1008">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMWExMDA4Ii8+PHRleHQgeD0iOTAiIHk9IjEyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMDAiIGZpbGw9IiNmOTczMTYiPvCflKU8L3RleHQ+PC9zdmc+">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --ember: #f97316;
+      --ember-dim: #c2590f;
+      --ash: #1a1008;
+      --smoke: #2a1c10;
+      --warmgray: #8a7a6a;
+      --cream: #f5ede4;
+      --online: #34d399;
+      --offline: #6b5b4b;
+      --card-bg: rgba(42, 28, 16, 0.7);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--ash);
+      color: var(--cream);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Ambient glow */
+    .glow {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 70%);
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      0% { transform: translateX(-50%) translateY(0); }
+      100% { transform: translateX(-50%) translateY(30px); }
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 48px 20px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .flame-icon {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 12px;
+      animation: flicker 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; filter: brightness(1); }
+      50% { opacity: 0.85; filter: brightness(1.2); }
+    }
+
+    .header h1 {
+      font-family: 'Fraunces', serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--warmgray);
+      font-weight: 400;
+    }
+
+    /* Cards */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(249,115,22,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(249,115,22,0.05) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .card:active::before,
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:active {
+      transform: scale(0.98);
+    }
+
+    .card.online {
+      border-color: rgba(52,211,153,0.2);
+    }
+
+    .card.online::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      background: radial-gradient(circle at top right, rgba(52,211,153,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Card icon area */
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .card-icon.slot-1 { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .card-icon.slot-2 { background: linear-gradient(135deg, #d97706, #b45309); }
+    .card-icon.slot-3 { background: linear-gradient(135deg, #92400e, #78350f); }
+
+    /* Card content */
+    .card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 800;
+      font-size: 17px;
+      margin-bottom: 2px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--warmgray);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-branch {
+      font-size: 11px;
+      color: var(--ember-dim);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'DM Sans', monospace;
+      opacity: 0.8;
+    }
+
+    /* Status dot on icon */
+    .status-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--offline);
+      border: 2px solid var(--smoke);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+      z-index: 1;
+    }
+
+    .card.online .status-dot {
+      background: var(--online);
+      box-shadow: 0 0 8px rgba(52,211,153,0.4);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 8px rgba(52,211,153,0.4); }
+      50% { box-shadow: 0 0 14px rgba(52,211,153,0.6); }
+    }
+
+    /* Last poll footer */
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 11px;
+      color: var(--warmgray);
+      opacity: 0.6;
+    }
+
+    .footer .poll-time {
+      display: inline;
+    }
+
+    /* Stagger animation */
+    .card { opacity: 0; animation: slideUp 0.5s ease forwards; }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="container">
+    <div class="header">
+      <span class="flame-icon">&#128293;</span>
+      <h1 id="page-title">Dev Launcher</h1>
+      <p id="page-subtitle">Tap a server to open in dev client</p>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="footer">
+      Last checked <span class="poll-time" id="poll-time">--</span>
+    </div>
+  </div>
+
+  <script>
+    let CONFIG = null;
+    const POLL_INTERVAL = 10_000;
+    const cardsEl = document.getElementById('cards');
+    const pollTimeEl = document.getElementById('poll-time');
+
+    function buildDeepLink(scheme, host) {
+      return `${scheme}://expo-development-client/?url=https://${host}`;
+    }
+
+    function renderCards() {
+      cardsEl.innerHTML = CONFIG.servers.map((s, i) => `
+        <a href="${buildDeepLink(CONFIG.appScheme, s.host)}" class="card" id="card-${i}">
+          <div class="card-icon slot-${(i % 3) + 1}">&#128293;<div class="status-dot"></div></div>
+          <div class="card-content">
+            <div class="card-title">${s.name}</div>
+            <div class="card-subtitle">${s.host}</div>
+            <div class="card-branch" id="branch-${i}"></div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    async function checkStatus(server, index) {
+      const card = document.getElementById(`card-${index}`);
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(`/status/${server.key}`, { signal: controller.signal });
+        clearTimeout(timeout);
+        const text = await res.text();
+        if (text.includes('packager-status:running')) {
+          card.classList.add('online');
+          card.classList.remove('offline');
+        } else {
+          throw new Error('not running');
+        }
+      } catch {
+        card.classList.remove('online');
+        card.classList.add('offline');
+      }
+    }
+
+    async function fetchServerInfo() {
+      try {
+        const res = await fetch('/server-info.json?t=' + Date.now());
+        const info = await res.json();
+        CONFIG.servers.forEach((s, i) => {
+          const el = document.getElementById(`branch-${i}`);
+          const data = info[s.key];
+          if (data && data.branch) {
+            el.textContent = `${data.dir} \u2022 ${data.branch}`;
+          } else {
+            el.textContent = '';
+          }
+        });
+      } catch {}
+    }
+
+    async function pollAll() {
+      await Promise.allSettled([
+        ...CONFIG.servers.map((s, i) => checkStatus(s, i)),
+        fetchServerInfo(),
+      ]);
+      const now = new Date();
+      pollTimeEl.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('/config.json');
+        CONFIG = await res.json();
+      } catch {
+        cardsEl.innerHTML = '<p style="text-align:center;color:var(--warmgray)">Missing config.json — copy config.example.json to config.json</p>';
+        return;
+      }
+
+      document.title = CONFIG.title;
+      document.getElementById('page-title').textContent = CONFIG.title;
+      document.getElementById('page-subtitle').textContent = CONFIG.subtitle;
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content = CONFIG.title;
+
+      renderCards();
+      pollAll();
+      setInterval(pollAll, POLL_INTERVAL);
+    }
+
+    init();
+  </script>
+</body>
+</html>

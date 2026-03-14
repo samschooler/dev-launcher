@@ -1,0 +1,19 @@
+{
+  "title": "My Dev",
+  "subtitle": "Tap a server to open in dev client",
+  "appScheme": "exp+myapp",
+  "servers": [
+    {
+      "name": "Main",
+      "host": "myapp.example.com",
+      "port": 8347,
+      "key": "main"
+    },
+    {
+      "name": "Staging",
+      "host": "myapp2.example.com",
+      "port": 8348,
+      "key": "staging"
+    }
+  ]
+}
